@@ -49,9 +49,9 @@ const DEFAULT: Card = {
   expiry: "12/29",
   cvv: "123",
   ops: [
-    { icon: "🛒", label: "Courses", date: "Exemple · hier, 18:42", amount: "-54,20 €" },
-    { icon: "☕", label: "Café", date: "Exemple · hier, 09:10", amount: "-3,50 €" },
-    { label: "Virement reçu", date: "Exemple · lundi, 08:00", amount: "+1 200,00 €" },
+    { icon: "🛒", label: "Courses", date: "Hier à 18:42", amount: "-54,20 €" },
+    { icon: "☕", label: "Café", date: "Hier à 09:10", amount: "-3,50 €" },
+    { label: "Virement reçu", date: "7 déc. à 08:00", amount: "+1 200,00 €" },
   ],
   section: "Mon compte professionnel",
   account: "Compte Pro",
@@ -66,6 +66,12 @@ const DEFAULT: Card = {
 
 const KEY = "demo-card";
 
+const OLD_DATES: Record<string, string> = {
+  "Exemple · hier, 18:42": "Hier à 18:42",
+  "Exemple · hier, 09:10": "Hier à 09:10",
+  "Exemple · lundi, 08:00": "7 déc. à 08:00",
+};
+
 const COLORS = ["#2fb39a", "#e0a03a", "#4f8fe8", "#d9668a"];
 
 const groups = (n: string) => n.replace(/(.{4})/g, "$1 ").trim();
@@ -77,11 +83,25 @@ export default function CartePage() {
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("carte");
+  const [stuck, setStuck] = useState(false);
+
+  // La barre du haut reste visible : une ombre apparaît dès qu'on fait défiler.
+  useEffect(() => {
+    const onScroll = () => setStuck(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(KEY);
-      if (saved) setCard({ ...DEFAULT, ...JSON.parse(saved) });
+      if (saved) {
+        const c: Card = { ...DEFAULT, ...JSON.parse(saved) };
+        // Anciennes dates de démonstration ("Exemple · hier, 18:42") → nouveau format.
+        c.ops = (c.ops ?? DEFAULT.ops).map((o) => ({ ...o, date: OLD_DATES[o.date] ?? o.date }));
+        setCard(c);
+      }
     } catch {}
   }, []);
 
@@ -162,16 +182,16 @@ export default function CartePage() {
   return (
     <div className="cartebg">
     <main className="carte">
+      <div className={"bar" + (stuck ? " stuck" : "")}>
+        <Link href="/" className="round" aria-label="Retour">
+          ←
+        </Link>
+        <span className="bankname">{card.bank}</span>
+        <button className="round" onClick={() => setEditing((e) => !e)} aria-label="Modifier">
+          ✎
+        </button>
+      </div>
       <div className={"hero" + (tab === "carte" ? " withcard" : "")}>
-        <div className="bar">
-          <Link href="/" className="round" aria-label="Retour">
-            ←
-          </Link>
-          <span className="bankname">{card.bank}</span>
-          <button className="round" onClick={() => setEditing((e) => !e)} aria-label="Modifier">
-            ✎
-          </button>
-        </div>
         {tab === "carte" ? (
           <section className={"plastic" + (frozen ? " frozen" : "")}>
             <div className="row">
@@ -362,7 +382,7 @@ export default function CartePage() {
             {ops.length < 8 && (
               <button
                 className="add"
-                onClick={() => update({ ops: [...ops, { label: "Nouvelle opération", date: "Aujourd'hui, 12:00", amount: "-0,00 €" }] })}
+                onClick={() => update({ ops: [...ops, { label: "Nouvelle opération", date: "Aujourd'hui à 12:00", amount: "-0,00 €" }] })}
               >
                 + Ajouter une opération
               </button>
@@ -392,7 +412,7 @@ export default function CartePage() {
               <div className="name">
                 {card.account}
                 <button className="pen" onClick={() => setEditing(true)} aria-label="Modifier le compte">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                     <path d="M3 17.2V21h3.8L17.9 9.9l-3.8-3.8L3 17.2zM20.7 7.1a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8 1.8-1.8z" />
                     <rect x="12" y="19" width="9" height="2" rx="1" />
                   </svg>
@@ -439,7 +459,7 @@ export default function CartePage() {
       )}
 
       <button className="fab" onClick={() => setTab(tab === "ops" ? "compte" : "ops")} aria-label="Opérations">
-        <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
           <circle cx="5" cy="7" r="1.6" /><circle cx="5" cy="12" r="1.6" /><circle cx="5" cy="17" r="1.6" />
           <rect x="9" y="5.9" width="11" height="2.2" rx="1.1" /><rect x="9" y="10.9" width="11" height="2.2" rx="1.1" /><rect x="9" y="15.9" width="11" height="2.2" rx="1.1" />
         </svg>
