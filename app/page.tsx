@@ -36,6 +36,7 @@ const TYPES: Record<string, string> = {
 };
 
 const HISTORY_KEY = "bin-history";
+const FAV_KEY = "bin-favorites";
 const FIELDS = ["bank", "brand", "level", "type", "countryCode"] as const;
 
 function format(d: string) {
@@ -48,12 +49,16 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<BinInfo[]>([]);
+  const [favorites, setFavorites] = useState<BinInfo[]>([]);
   const [copied, setCopied] = useState(false);
   const reqId = useRef(0);
 
   useEffect(() => {
     try {
       setHistory(JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"));
+    } catch {}
+    try {
+      setFavorites(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
     } catch {}
   }, []);
 
@@ -95,6 +100,19 @@ export default function Home() {
   function onChange(v: string) {
     // 8 chiffres maximum : on ne saisit jamais un numéro de carte complet.
     setDigits(v.replace(/\D/g, "").slice(0, 8));
+  }
+
+  const isFav = !!info && favorites.some((f) => f.bin === info.bin);
+
+  /** Ajoute ou retire un BIN des favoris (gardés dans le navigateur). */
+  function toggleFav(item: BinInfo) {
+    setFavorites((list) => {
+      const next = list.some((f) => f.bin === item.bin)
+        ? list.filter((f) => f.bin !== item.bin)
+        : [item, ...list];
+      localStorage.setItem(FAV_KEY, JSON.stringify(next));
+      return next;
+    });
   }
 
   async function copy() {
@@ -171,7 +189,17 @@ export default function Home() {
               <div className="label">Banque émettrice</div>
               <div className="bank">{info.bank ?? "Banque inconnue"}</div>
             </div>
-            <div className="bin">{format(info.bin)}</div>
+            <div className="binfav">
+              <div className="bin">{format(info.bin)}</div>
+              <button
+                className={"star" + (isFav ? " on" : "")}
+                onClick={() => toggleFav(info)}
+                aria-pressed={isFav}
+                title={isFav ? "Retirer des favoris" : "Ajouter aux favoris"}
+              >
+                {isFav ? "★ Favori" : "☆ Favori"}
+              </button>
+            </div>
           </div>
 
           <div className="grid">
@@ -249,6 +277,30 @@ export default function Home() {
               </table>
             </div>
           </details>
+        </section>
+      )}
+
+      {favorites.length > 0 && (
+        <section className="history">
+          <div className="histhead">
+            <h2>★ Favoris</h2>
+          </div>
+          <ul>
+            {favorites.map((h) => (
+              <li key={h.bin} className="favrow">
+                <button onClick={() => setDigits(h.bin)}>
+                  <span className="hbin">{format(h.bin)}</span>
+                  <span className="hbank">{h.bank ?? "Banque inconnue"}</span>
+                  <span className="hmeta">
+                    {[h.brand, h.level].filter(Boolean).join(" · ")} {h.flag}
+                  </span>
+                </button>
+                <button className="unfav" onClick={() => toggleFav(h)} aria-label={`Retirer ${h.bin} des favoris`}>
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

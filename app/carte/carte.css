@@ -1,127 +1,183 @@
-/* Page toujours sombre, avec un halo de couleur derrière la carte. */
+/* Thème "banque pro" : en-tête bleu roi, encart promo à cheval, onglets, cartes blanches. */
 .cartebg {
-  --panel: #1c2326; --line: #2f393d; --text: #f1f5f4; --muted: #94a3a0; --bg: #0c1012;
-  min-height: 100vh; color: var(--text); color-scheme: dark;
-  background:
-    radial-gradient(90% 45% at 10% 18%, rgba(224, 160, 58, 0.35), transparent 70%),
-    radial-gradient(90% 50% at 90% 8%, rgba(20, 130, 112, 0.55), transparent 70%),
-    #0c1012;
+  --blue-deep: #1e3a8f;   /* en-tête */
+  --blue-card: #2b47ae;   /* encart promo */
+  --blue: #4257dc;        /* onglet actif, liens, bouton flottant */
+  --blue-ink: #1c2f7a;    /* montants */
+  --peri: #5a6be6;        /* bulle */
+  --yellow: #f7c93e;
+  --panel: #ffffff; --line: #e4e7f0; --text: #1d1f2c; --muted: #5d6170; --bg: #f5f6fa;
+  min-height: 100dvh; color: var(--text); color-scheme: light;
+  background: #fff; overflow-x: clip;
+  font-family: inherit;
 }
-.carte { max-width: 460px; padding: 24px 18px 40px; }
-.carte button { border: 0; background: none; padding: 0; }
-.carte .bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
-.carte .round {
-  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
-  background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.14);
-  color: var(--text); font-size: 20px; text-decoration: none; backdrop-filter: blur(8px);
-}
-.carte .bankname { font-weight: 700; font-size: 18px; }
+.carte { max-width: 460px; margin: 0 auto; padding: 0 18px 120px; }
+.carte button { border: 0; background: none; padding: 0; font-family: inherit; }
+.carte input { font-family: inherit; }
 
+/* --- En-tête bleu + encart promo qui déborde sur le blanc --- */
+.hero { position: relative; padding-top: max(18px, calc(env(safe-area-inset-top) + 10px)); }
+.hero::before {
+  content: ""; position: absolute; z-index: 0; top: 0; bottom: 118px;
+  left: 50%; width: 100vw; transform: translateX(-50%);
+  background: var(--blue-deep);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero.withcard .bar { margin-bottom: 22px; }
+.hero.withcard::before { bottom: 96px; }
+.carte .bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 64px; }
+.carte .round {
+  width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 18px; text-decoration: none;
+}
+.carte .bankname { font-weight: 700; font-size: 17px; color: #fff; letter-spacing: 0.01em; }
+
+.promo {
+  position: relative; display: block; width: 100%; text-align: center; color: #fff; cursor: pointer;
+  background: var(--blue-card); border-radius: 6px; padding: 78px 22px 38px;
+  box-shadow: 0 14px 30px -12px rgba(20, 32, 90, 0.45);
+}
+.carte .promo { background: var(--blue-card); padding: 78px 22px 38px; color: #fff; }
+.promo .bubble {
+  position: absolute; top: -50px; left: 50%; transform: translateX(-50%);
+  width: 100px; height: 100px; border: 17px solid var(--peri); border-radius: 50% 50% 50% 8px;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.promo .bubble i { width: 14px; height: 14px; border-radius: 50%; background: var(--yellow); flex: none; }
+.promo strong { display: block; font-size: 20px; font-weight: 700; line-height: 1.5; }
+.promo span.sub { display: block; margin-top: 10px; font-size: 15px; line-height: 1.6; font-weight: 400; }
+.promo span.go { display: block; margin-top: 52px; font-size: 17px; font-weight: 500; }
+
+/* --- Onglets --- */
+.tabs {
+  display: flex; justify-content: space-evenly; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  margin: 26px -18px 0; padding: 0 12px;
+  background: #fff; box-shadow: 0 -6px 14px -8px rgba(28, 40, 100, 0.14), 0 10px 14px -10px rgba(28, 40, 100, 0.22);
+}
+.tabs::-webkit-scrollbar { display: none; }
+.carte .tabs button {
+  flex: none; padding: 26px 0 20px; font-size: clamp(14px, 4.2vw, 17px); font-weight: 500; letter-spacing: 0.01em;
+  text-transform: uppercase; color: var(--text); position: relative; white-space: nowrap; text-align: center;
+}
+.carte .tabs button.on { color: var(--blue); }
+.tabs button.on::after {
+  content: ""; position: absolute; left: -10px; right: -10px; bottom: 0; height: 4px; background: var(--blue);
+}
+
+/* --- Sections --- */
+.view { padding-top: 26px; }
+.sectitle {
+  margin: 0 0 12px; padding-left: 16px; border-left: 5px solid var(--yellow);
+  font-size: 14.5px; font-weight: 700; letter-spacing: 0.01em; text-transform: uppercase; line-height: 1.35;
+}
+.total { margin: 0 0 26px; font-size: 16px; color: var(--muted); }
+.total b { font-weight: 800; color: #4b4e5a; }
+.carte .vlink {
+  display: inline-block; margin-bottom: 26px; font-size: 16.5px; font-weight: 700; color: var(--blue);
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px;
+}
+
+.acct {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  background: #fff; padding: 30px 24px 32px; margin-bottom: 38px;
+  box-shadow: 0 8px 28px -6px rgba(28, 40, 100, 0.2);
+}
+.acct .name { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 500; }
+.carte .acct .pen { color: var(--blue); display: grid; place-items: center; }
+.acct p { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
+.acct p + p { margin-top: 4px; }
+.acct .bal { font-size: 20px; font-weight: 800; color: var(--blue-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* --- Bouton flottant --- */
+.carte .fab {
+  position: fixed; z-index: 5; width: 68px; height: 68px; border-radius: 50%;
+  right: max(22px, calc(50vw - 230px + 22px)); bottom: max(26px, calc(env(safe-area-inset-bottom) + 14px));
+  display: grid; place-items: center; color: #fff; background: var(--blue);
+  box-shadow: 0 10px 24px -8px rgba(40, 60, 190, 0.7);
+}
+
+/* --- Onglet Carte --- */
 .plastic {
-  position: relative; aspect-ratio: 1.586; border-radius: 22px; padding: 22px;
+  position: relative; aspect-ratio: 1.586; border-radius: 16px; padding: 22px;
   display: flex; flex-direction: column; justify-content: space-between;
-  color: #f5fbf8;
-  background: linear-gradient(120deg, #c98a2b 0%, #1c7a68 45%, #0d4a52 100%);
-  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.7);
+  color: #fff; background: linear-gradient(125deg, var(--peri) 0%, var(--blue-card) 45%, var(--blue-deep) 100%);
+  box-shadow: 0 18px 36px -16px rgba(20, 32, 90, 0.6);
   overflow: hidden; transition: filter 0.2s;
 }
 .plastic.frozen { filter: grayscale(0.8) brightness(0.8); }
 .plastic .row { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
-.plastic .bottom { align-items: flex-end; }
-.plastic .chip { width: 42px; height: 30px; border-radius: 7px; background: linear-gradient(135deg, #f6dea0, #c49a3c); }
-.plastic .demo { font-size: 11px; letter-spacing: 0.14em; padding: 3px 9px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 999px; }
-.plastic .lbl { font-size: 12px; opacity: 0.75; margin-bottom: 2px; }
-.plastic .num { font-size: clamp(19px, 5.8vw, 25px); font-weight: 600; letter-spacing: 0.03em; color: inherit; font-variant-numeric: tabular-nums; }
-.plastic .val { font-size: 16px; font-weight: 600; color: inherit; white-space: nowrap; }
+.plastic .bottom { align-items: flex-end; flex-wrap: wrap; row-gap: 6px; }
+.plastic .chip { width: 42px; height: 30px; border-radius: 7px; background: linear-gradient(135deg, #fbe08a, var(--yellow)); }
+.plastic .lbl { font-size: 11px; opacity: 0.8; margin-bottom: 2px; }
+.plastic .num { font-size: clamp(18px, 5.4vw, 23px); font-weight: 600; letter-spacing: 0.03em; color: inherit; font-variant-numeric: tabular-nums; }
+.plastic .val { font-size: 15px; font-weight: 600; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
 .plastic .net { margin-left: auto; font-weight: 800; font-style: italic; font-size: 16px; text-align: right; }
-.plastic .ok { color: #c9f7dc; }
+.plastic .net svg { display: block; margin-left: auto; }
+.plastic .ok { color: var(--yellow); }
 .plastic .ice {
   position: absolute; inset: 0; display: grid; place-items: center;
-  background: rgba(10, 20, 30, 0.45); font-weight: 700; letter-spacing: 0.05em;
+  background: rgba(14, 22, 60, 0.5); font-weight: 700; letter-spacing: 0.05em;
 }
-
-/* Panneau du bas */
-.sheet {
-  margin: 22px -18px -40px; padding: 12px 18px 40px; min-height: 60vh;
-  border-radius: 34px 34px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.14);
-  background: linear-gradient(rgba(255, 255, 255, 0.09), rgba(12, 16, 18, 0.9) 260px);
-  backdrop-filter: blur(14px);
+.actions {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 34px; padding: 18px 8px;
+  background: #fff; box-shadow: 0 8px 28px -6px rgba(28, 40, 100, 0.2);
 }
-.handle { width: 54px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.3); margin: 0 auto 18px; }
-.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 24px; }
 .carte .actions button {
   display: flex; flex-direction: column; align-items: center; gap: 10px;
-  font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--text);
+  font-size: clamp(12px, 3.4vw, 14px); font-weight: 600; line-height: 1.25; color: var(--text);
 }
 .actions .dot {
-  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
-  background: rgba(255, 255, 255, 0.16); font-size: 24px; transition: background 0.15s, color 0.15s;
+  width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
+  background: #eceffd; color: var(--blue); font-size: 22px; transition: background 0.15s, color 0.15s;
 }
-.actions .dot.on { background: #fff; color: #0c1012; }
+.actions .dot.on { background: var(--blue); color: #fff; }
 
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 16px; margin-bottom: 16px; }
-.panel.ops { padding: 6px 16px; }
+/* --- Panneaux (opérations, formulaire) --- */
+.panel { background: #fff; padding: 18px; margin-bottom: 26px; box-shadow: 0 8px 28px -6px rgba(28, 40, 100, 0.2); }
+.panel.ops { padding: 4px 20px; }
 .panel ul { list-style: none; margin: 0; padding: 0; }
-.panel li { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
-.panel .ico { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 700; flex: none; }
-.panel .what { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 600; font-size: 17px; }
-.panel small { font-weight: 400; color: var(--muted); font-size: 14px; }
-.panel .amt { font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.panel .amt.plus { color: #45c796; }
+.panel li { display: flex; align-items: center; gap: 14px; padding: 16px 0; }
+.panel li + li { border-top: 1px solid var(--line); }
+.panel.ops li { cursor: pointer; }
+.panel .ico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 19px; font-weight: 700; flex: none; overflow: hidden; }
+.panel .ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.panel .what { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 500; font-size: 16px; }
+.panel small { font-weight: 400; color: var(--muted); font-size: 13.5px; }
+.panel .amt { font-size: 16px; font-weight: 800; color: var(--blue-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.panel .amt.plus { color: #1c8a5f; }
 .panel .empty { color: var(--muted); justify-content: center; }
 
-.form { display: grid; gap: 12px; }
-.form label, .opsedit > span { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.form { display: grid; gap: 12px; margin-top: 26px; margin-bottom: 0; }
+.form label, .opsedit > span, .form .grp { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.form .grp { margin-top: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text); }
 .form input {
-  width: 100%; min-width: 0; padding: 10px 12px; font: inherit; font-size: 16px; color: var(--text);
-  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; outline: none;
+  width: 100%; min-width: 0; padding: 10px 12px; font-size: 16px; color: var(--text);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px; outline: none;
 }
-.form input:focus { border-color: #2fb39a; }
+.form input:focus { border-color: var(--blue); }
 .form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .opsedit { display: grid; gap: 8px; }
-.oprow { display: grid; grid-template-columns: 1.2fr 1.3fr 1fr 28px; gap: 6px; align-items: center; }
-.oprow input { padding: 8px; font-size: 14px; }
-.carte .oprow button { color: var(--muted); font-size: 22px; }
-.carte .opsedit .add { color: #2fb39a; font-size: 14px; text-align: left; padding: 4px 0; }
-.formfoot { display: flex; justify-content: space-between; }
-.carte .formfoot button { padding: 8px 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; color: var(--text); }
-.carte .formfoot .primary { background: #2fb39a; border-color: #2fb39a; color: #06231d; font-weight: 600; }
-.form .note { margin: 0; font-size: 12px; color: var(--muted); }
-
-.panel.ops li { cursor: pointer; }
-.panel .ico { overflow: hidden; }
-.panel .ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.opedit { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+.opedit { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; }
 .opedit input { padding: 8px; font-size: 14px; }
-.oprow { grid-template-columns: 1.6fr 1fr 28px; }
+.oprow { display: grid; grid-template-columns: 1.6fr 1fr 28px; gap: 6px; align-items: center; }
+.carte .oprow button { color: var(--muted); font-size: 22px; }
+.carte .opsedit .add { color: var(--blue); font-size: 14px; font-weight: 600; text-align: left; padding: 4px 0; }
 .logorow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .form .logorow .emoji { width: 56px; text-align: center; font-size: 18px; }
 .form .logorow input[type="color"] { width: 40px; height: 36px; padding: 2px; flex: none; }
-.form .logorow .upload { display: inline-block; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); font-size: 13px; cursor: pointer; }
+.form .logorow .upload { display: inline-block; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); font-size: 13px; cursor: pointer; }
+.formfoot { display: flex; justify-content: space-between; }
+.carte .formfoot button { padding: 9px 18px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--text); }
+.carte .formfoot .primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.form .note { margin: 0; font-size: 12px; color: var(--muted); }
 
-/* --- Responsive --- */
-.cartebg { min-height: 100dvh; }
-.carte {
-  padding-top: max(24px, calc(env(safe-area-inset-top) + 12px));
-  padding-left: max(18px, env(safe-area-inset-left));
-  padding-right: max(18px, env(safe-area-inset-right));
-}
-.plastic .bottom { flex-wrap: wrap; row-gap: 6px; }
-.plastic .val { overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
-.carte .actions button { font-size: clamp(12px, 3.6vw, 15px); }
 @media (max-width: 380px) {
-  .plastic { padding: 16px; border-radius: 18px; }
+  .promo strong { font-size: 18px; }
+  .acct { padding: 24px 18px; }
+  .acct .name { font-size: 16.5px; }
+  .acct .bal { font-size: 18px; }
+  .plastic { padding: 16px; }
   .plastic .chip { width: 34px; height: 24px; }
-  .plastic .lbl { font-size: 10px; }
   .plastic .val, .plastic .net { font-size: 14px; }
-  .actions .dot { width: 50px; height: 50px; font-size: 20px; }
-  .panel .what, .panel .amt { font-size: 15px; }
-  .panel .ico { width: 40px; height: 40px; }
   .form .two { grid-template-columns: 1fr; }
 }
-@media (min-width: 700px) {
-  .carte { max-width: 520px; padding-top: 48px; }
-  .sheet { margin-bottom: 0; border-radius: 34px; min-height: 0; padding-bottom: 18px; border: 1px solid rgba(255, 255, 255, 0.14); }
-}
-
-.plastic .net svg { display: block; margin-left: auto; }

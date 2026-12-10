@@ -13,7 +13,23 @@ type Card = {
   expiry: string;
   cvv: string;
   ops: Op[];
+  section: string;
+  account: string;
+  accountNo: string;
+  balance: string;
+  otherTitle: string;
+  otherBalance: string;
+  promoTitle: string;
+  promoText: string;
+  promoLink: string;
 };
+
+type Tab = "compte" | "carte" | "ops";
+const TABS: [Tab, string][] = [
+  ["compte", "Compte"],
+  ["carte", "Carte"],
+  ["ops", "Opérations"],
+];
 
 type Op = {
   label: string;
@@ -37,6 +53,15 @@ const DEFAULT: Card = {
     { icon: "☕", label: "Café", date: "Exemple · hier, 09:10", amount: "-3,50 €" },
     { label: "Virement reçu", date: "Exemple · lundi, 08:00", amount: "+1 200,00 €" },
   ],
+  section: "Mon compte professionnel",
+  account: "Compte Pro",
+  accountNo: "N° 00000 000000A",
+  balance: "10 579,99 €",
+  otherTitle: "Autre compte",
+  otherBalance: "30 765,39 €",
+  promoTitle: "Simplifiez votre gestion et anticipez la e-facturation",
+  promoText: "la solution tout-en-un pour gagner 5h par semaine",
+  promoLink: "Découvrir",
 };
 
 const KEY = "demo-card";
@@ -51,6 +76,7 @@ export default function CartePage() {
   const [frozen, setFrozen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("carte");
 
   useEffect(() => {
     try {
@@ -105,86 +131,163 @@ export default function CartePage() {
     ? "•••• •••• •••• " + card.number.slice(-4)
     : groups(card.number) || "—";
 
+  const opsList = (
+    <>
+      <h2 className="sectitle">Dernières opérations</h2>
+      <section className="panel ops">
+        <ul>
+          {ops.map((o, i) => (
+            <li key={i} onClick={() => setEditing(true)} title="Modifier">
+              <span className="ico" style={{ background: o.color ?? COLORS[i % COLORS.length] }}>
+                {o.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={o.image} alt="" />
+                ) : (
+                  o.icon || (o.amount.trim().startsWith("+") ? "↓" : "↑")
+                )}
+              </span>
+              <span className="what">
+                {o.label}
+                <small>{o.date}</small>
+              </span>
+              <span className={"amt" + (o.amount.trim().startsWith("+") ? " plus" : "")}>{o.amount}</span>
+            </li>
+          ))}
+          {ops.length === 0 && <li className="empty">Aucune opération</li>}
+        </ul>
+      </section>
+    </>
+  );
+
   return (
     <div className="cartebg">
     <main className="carte">
-      <div className="bar">
-        <Link href="/" className="round" aria-label="Retour">
-          ←
-        </Link>
-        <span className="bankname">{card.bank}</span>
-        <button className="round" onClick={() => setEditing((e) => !e)} aria-label="Modifier">
-          ✎
-        </button>
+      <div className={"hero" + (tab === "carte" ? " withcard" : "")}>
+        <div className="bar">
+          <Link href="/" className="round" aria-label="Retour">
+            ←
+          </Link>
+          <span className="bankname">{card.bank}</span>
+          <button className="round" onClick={() => setEditing((e) => !e)} aria-label="Modifier">
+            ✎
+          </button>
+        </div>
+        {tab === "carte" ? (
+          <section className={"plastic" + (frozen ? " frozen" : "")}>
+            <div className="row">
+              <span className="chip" />
+            </div>
+            <div>
+              <div className="lbl">Numéro de carte</div>
+              <button className="num" onClick={() => copy("num", card.number)} title="Copier">
+                {shownNumber}
+                <span className="ok">{copied === "num" ? " ✓" : ""}</span>
+              </button>
+            </div>
+            <div className="row bottom">
+              <div>
+                <div className="lbl">Titulaire</div>
+                <div className="val">
+                  {card.firstName} {card.lastName.toUpperCase()}
+                </div>
+              </div>
+              <div>
+                <div className="lbl">Expire</div>
+                <div className="val">{hidden ? "••/••" : card.expiry || "—"}</div>
+              </div>
+              <div>
+                <div className="lbl">CVV</div>
+                <button className="val" onClick={() => copy("cvv", card.cvv)} title="Copier">
+                  {hidden ? "•••" : card.cvv || "—"}
+                  <span className="ok">{copied === "cvv" ? " ✓" : ""}</span>
+                </button>
+              </div>
+              <div className="net">
+                {network === "MASTERCARD" ? (
+                  <svg viewBox="0 0 64 40" width="58" height="36" role="img" aria-label="Mastercard">
+                    <circle cx="22" cy="20" r="18" fill="#eb001b" />
+                    <circle cx="42" cy="20" r="18" fill="#f79e1b" />
+                    <path d="M32 5.1a18 18 0 0 1 0 29.8a18 18 0 0 1 0-29.8z" fill="#ff5f00" />
+                  </svg>
+                ) : (
+                  network ?? ""
+                )}
+              </div>
+            </div>
+            {frozen && <div className="ice">Carte bloquée</div>}
+          </section>
+        ) : (
+          <button className="promo" onClick={() => setEditing(true)} title="Modifier">
+            <span className="bubble" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <strong>{card.promoTitle}</strong>
+            <span className="sub">{card.promoText}</span>
+            <span className="go">{card.promoLink} →</span>
+          </button>
+        )}
       </div>
 
-      <section className={"plastic" + (frozen ? " frozen" : "")}>
-        <div className="row">
-          <span className="chip" />
-        </div>
-        <div>
-          <div className="lbl">Numéro de carte</div>
-          <button className="num" onClick={() => copy("num", card.number)} title="Copier">
-            {shownNumber}
-            <span className="ok">{copied === "num" ? " ✓" : ""}</span>
+      <nav className="tabs">
+        {TABS.map(([id, label]) => (
+          <button key={id} className={tab === id ? "on" : undefined} onClick={() => setTab(id)}>
+            {label}
           </button>
-        </div>
-        <div className="row bottom">
-          <div>
-            <div className="lbl">Titulaire</div>
-            <div className="val">
-              {card.firstName} {card.lastName.toUpperCase()}
-            </div>
-          </div>
-          <div>
-            <div className="lbl">Expire</div>
-            <div className="val">{hidden ? "••/••" : card.expiry || "—"}</div>
-          </div>
-          <div>
-            <div className="lbl">CVV</div>
-            <button className="val" onClick={() => copy("cvv", card.cvv)} title="Copier">
-              {hidden ? "•••" : card.cvv || "—"}
-              <span className="ok">{copied === "cvv" ? " ✓" : ""}</span>
-            </button>
-          </div>
-          <div className="net">
-            {network === "MASTERCARD" ? (
-              <svg viewBox="0 0 64 40" width="58" height="36" role="img" aria-label="Mastercard">
-                <circle cx="22" cy="20" r="18" fill="#eb001b" />
-                <circle cx="42" cy="20" r="18" fill="#f79e1b" />
-                <path d="M32 5.1a18 18 0 0 1 0 29.8a18 18 0 0 1 0-29.8z" fill="#ff5f00" />
-              </svg>
-            ) : (
-              network ?? ""
-            )}
-          </div>
-        </div>
-        {frozen && <div className="ice">Carte bloquée</div>}
-      </section>
-
-      <div className="sheet">
-        <div className="handle" />
-        <div className="actions">
-          <button onClick={() => setHidden((h) => !h)}>
-            <span className={"dot" + (hidden ? " on" : "")}>{hidden ? "◉" : "◎"}</span>
-            {hidden ? "Afficher les informations" : "Masquer les informations"}
-          </button>
-          <button onClick={() => setFrozen((f) => !f)}>
-            <span className={"dot" + (frozen ? " on" : "")}>❄</span>
-            {frozen ? "Débloquer" : "Bloquer"}
-          </button>
-          <button onClick={() => setEditing((e) => !e)}>
-            <span className={"dot" + (editing ? " on" : "")}>✎</span>
-            Modifier
-          </button>
-        </div>
+        ))}
+      </nav>
 
       {editing && (
         <section className="panel form">
+          <h2 className="sectitle">Modifier ma carte</h2>
           <label>
             Nom de la banque
             <input value={card.bank} maxLength={24} onChange={(e) => update({ bank: e.target.value })} />
           </label>
+          <span className="grp">Encart du haut</span>
+          <label>
+            Titre
+            <input value={card.promoTitle} maxLength={80} onChange={(e) => update({ promoTitle: e.target.value })} />
+          </label>
+          <label>
+            Texte
+            <input value={card.promoText} maxLength={90} onChange={(e) => update({ promoText: e.target.value })} />
+          </label>
+          <label>
+            Lien
+            <input value={card.promoLink} maxLength={30} onChange={(e) => update({ promoLink: e.target.value })} />
+          </label>
+          <span className="grp">Compte</span>
+          <label>
+            Titre de la rubrique
+            <input value={card.section} maxLength={32} onChange={(e) => update({ section: e.target.value })} />
+          </label>
+          <div className="two">
+            <label>
+              Nom du compte
+              <input value={card.account} maxLength={20} onChange={(e) => update({ account: e.target.value })} />
+            </label>
+            <label>
+              Solde
+              <input value={card.balance} maxLength={16} onChange={(e) => update({ balance: e.target.value })} />
+            </label>
+          </div>
+          <label>
+            Numéro de compte
+            <input value={card.accountNo} maxLength={24} onChange={(e) => update({ accountNo: e.target.value })} />
+          </label>
+          <div className="two">
+            <label>
+              Autre rubrique
+              <input value={card.otherTitle} maxLength={24} onChange={(e) => update({ otherTitle: e.target.value })} />
+            </label>
+            <label>
+              Total
+              <input value={card.otherBalance} maxLength={16} onChange={(e) => update({ otherBalance: e.target.value })} />
+            </label>
+          </div>
+          <span className="grp">Carte</span>
           <div className="two">
             <label>
               Prénom
@@ -275,29 +378,72 @@ export default function CartePage() {
         </section>
       )}
 
-        <section className="panel ops">
-          <ul>
-            {ops.map((o, i) => (
-              <li key={i} onClick={() => setEditing(true)} title="Modifier">
-                <span className="ico" style={{ background: o.color ?? COLORS[i % COLORS.length] }}>
-                  {o.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={o.image} alt="" />
-                  ) : (
-                    o.icon || (o.amount.trim().startsWith("+") ? "↓" : "↑")
-                  )}
-                </span>
-                <span className="what">
-                  {o.label}
-                  <small>{o.date}</small>
-                </span>
-                <span className={"amt" + (o.amount.trim().startsWith("+") ? " plus" : "")}>{o.amount}</span>
-              </li>
-            ))}
-            {ops.length === 0 && <li className="empty">Aucune opération</li>}
-          </ul>
-        </section>
-      </div>
+      {tab === "compte" && (
+        <div className="view">
+          <h2 className="sectitle">{card.section}</h2>
+          <p className="total">
+            Total : <b>{card.balance}</b>
+          </p>
+          <button className="vlink" onClick={() => setTab("ops")}>
+            Consulter les soldes en valeur
+          </button>
+          <section className="acct">
+            <div>
+              <div className="name">
+                {card.account}
+                <button className="pen" onClick={() => setEditing(true)} aria-label="Modifier le compte">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                    <path d="M3 17.2V21h3.8L17.9 9.9l-3.8-3.8L3 17.2zM20.7 7.1a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8 1.8-1.8z" />
+                    <rect x="12" y="19" width="9" height="2" rx="1" />
+                  </svg>
+                </button>
+              </div>
+              <p>
+                {card.firstName} {card.lastName}
+              </p>
+              <p>{card.accountNo}</p>
+            </div>
+            <div className="bal">{card.balance}</div>
+          </section>
+          <h2 className="sectitle">{card.otherTitle}</h2>
+          <p className="total">
+            Total : <b>{card.otherBalance}</b>
+          </p>
+        </div>
+      )}
+
+      {tab === "carte" && (
+        <div className="view">
+          <div className="actions">
+            <button onClick={() => setHidden((h) => !h)}>
+              <span className={"dot" + (hidden ? " on" : "")}>{hidden ? "◉" : "◎"}</span>
+              {hidden ? "Afficher les informations" : "Masquer les informations"}
+            </button>
+            <button onClick={() => setFrozen((f) => !f)}>
+              <span className={"dot" + (frozen ? " on" : "")}>❄</span>
+              {frozen ? "Débloquer" : "Bloquer"}
+            </button>
+            <button onClick={() => setEditing((e) => !e)}>
+              <span className={"dot" + (editing ? " on" : "")}>✎</span>
+              Modifier
+            </button>
+          </div>
+          {opsList}
+        </div>
+      )}
+
+      {tab === "ops" && (
+        <div className="view">
+          {opsList}
+        </div>
+      )}
+
+      <button className="fab" onClick={() => setTab(tab === "ops" ? "compte" : "ops")} aria-label="Opérations">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="7" r="1.6" /><circle cx="5" cy="12" r="1.6" /><circle cx="5" cy="17" r="1.6" />
+          <rect x="9" y="5.9" width="11" height="2.2" rx="1.1" /><rect x="9" y="10.9" width="11" height="2.2" rx="1.1" /><rect x="9" y="15.9" width="11" height="2.2" rx="1.1" />
+        </svg>
+      </button>
     </main>
     </div>
   );
