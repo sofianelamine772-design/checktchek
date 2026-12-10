@@ -189,3 +189,6 @@
   .plastic { padding: 16px; }
   .form .two { grid-template-columns: 1fr; }
 }
+
+/* Le fond de la page entière (visible quand on tire au-delà du bas) est blanc, pas le fond sombre du reste du site. */
+html:has(.cartebg), body:has(.cartebg) { background: #fff; color-scheme: light; }
